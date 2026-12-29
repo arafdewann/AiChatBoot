@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import * as chat from "../api/chat.js";
 
 const root = fileURLToPath(new URL("../public", import.meta.url));
-const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml" };
+const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png" };
 // Same security headers as the live site.
 const { headers } = JSON.parse(await readFile(new URL("../vercel.json", import.meta.url), "utf8"));
 const security = Object.fromEntries(headers[0].headers.map((h) => [h.key, h.value]));

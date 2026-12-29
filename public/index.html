@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <title>Groupmate</title>
-  <meta name="description" content="An AI study chat that talks like a friendly university group mate.">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <meta name="description" content="An AI study chat that talks like your friendliest university buddy.">
+  <link rel="icon" href="icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <script src="theme.js"></script>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap">
@@ -15,7 +16,7 @@
 <body>
   <aside id="sidebar" aria-label="Your chats">
     <div class="side-top">
-      <span class="brand"><img src="icon.svg" alt="" width="32" height="32">Groupmate</span>
+      <span class="brand"><img src="icon.png" alt="" width="32" height="32">Groupmate</span>
       <button class="icon only-small" id="close-side" type="button" aria-label="Close chat list"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <button class="new" id="new-chat" type="button"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New chat</button>
@@ -36,8 +37,9 @@
 
     <div id="scroll">
       <section id="empty">
-        <h2>Hey, what are we working on?</h2>
-        <p>Ask me like you'd ask someone in your group. No question is too basic.</p>
+        <img src="icon.png" alt="" width="72" height="72">
+        <h2>Hi buddy! 👋 What are we working on?</h2>
+        <p>Ask me anything, bud. No question is too basic.</p>
         <ul id="starters"></ul>
       </section>
       <div id="messages"></div>

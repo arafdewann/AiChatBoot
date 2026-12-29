@@ -70,7 +70,7 @@ function drawReply(node, message, live) {
     if (["no_key", "bad_key", "credit"].includes(message.error)) tools.append(el("button", { type: "button", textContent: "Add key", onclick: openSettings }));
     side.append(tools);
   }
-  node.replaceChildren(el("img", { src: "icon.svg", alt: "", width: 32, height: 32 }), side);
+  node.replaceChildren(el("img", { src: "icon.png", alt: "", width: 32, height: 32 }), side);
 }
 
 function draw() {

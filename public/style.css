@@ -47,6 +47,7 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: 17px; font-weight: 600; white-
 #empty { min-height: 100%; display: flex; flex-direction: column; justify-content: center; }
 h2 { margin: 0; line-height: 1.2; text-wrap: balance; }
 #empty h2 { font-size: clamp(30px, 5vw, 42px); letter-spacing: -.02em; }
+#empty img { margin-bottom: 18px; }
 #empty p { margin: 10px 0 26px; color: var(--soft); font-size: 18px; }
 #starters { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 #starters li { border-bottom: 1px solid var(--line); }

@@ -1,6 +1,8 @@
+<img src="docs/logo.png" width="110" alt="Groupmate logo: a robot face inside a chat bubble" />
+
 # Groupmate
 
-An AI chat that talks like a friendly university group mate. It's blue, simple and easy to read.
+An AI chat that talks like your friendliest university buddy, emojis included. It's blue, simple and easy to read.
 
 ### [Open the app](https://aichatbot-three-omega.vercel.app)
 
