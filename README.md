@@ -8,18 +8,18 @@ An AI chat that talks like a friendly university group mate. Blue, simple and ea
 - Keeps your chats in your own browser
 - Shows code, lists and tables properly, with a copy button for code
 - Light and dark blue themes, on phones and computers
-- Runs on Google Gemini's free plan
+- Runs free on Vercel's monthly AI credit or Google Gemini's free plan
 
 ## Put it online with Vercel
 
-1. Get a free key from [Google AI Studio](https://aistudio.google.com/api-keys).
-2. In [Vercel](https://vercel.com/new), import this repo. Keep the default settings.
-3. Under **Environment Variables**, add `GEMINI_API_KEY` and paste your key as the value.
-4. Deploy.
+1. In [Vercel](https://vercel.com/new), import this repo. Keep the default settings.
+2. Deploy.
 
-Everyone who uses your site shares your key's free daily limit. To keep it free, don't turn on billing for that Google project.
+**No API key needed.** On Vercel, the app uses the free monthly AI credit that comes with your account. When the credit runs out, replies stop until it renews.
 
-Without step 3, the site still works: each visitor adds their own key under **API key**.
+**Optional, for a separate free limit:** get a key from [Google AI Studio](https://aistudio.google.com/api-keys), add it in Vercel under **Environment Variables** as `GEMINI_API_KEY`, and redeploy. The app then uses Gemini directly.
+
+Everyone who uses your site shares its limit. Visitors can also add their own key under **API key**.
 
 ## Run it on your computer
 

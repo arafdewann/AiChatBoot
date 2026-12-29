@@ -50,7 +50,24 @@ export function callGemini({ key, messages, model = DEFAULT_MODEL, signal }) {
   });
 }
 
-// Reads Gemini's event stream and yields { text, finish } pieces.
+// Vercel AI Gateway: works on Vercel without an API key, using the account's free monthly credit.
+export function callVercel({ token, messages, model, signal }) {
+  return fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({
+      model,
+      stream: true,
+      max_tokens: 1500,
+      messages: [{ role: "system", content: PERSONA }, ...messages.map((m) => ({ role: m.role === "model" ? "assistant" : "user", content: m.text }))],
+    }),
+    signal,
+  });
+}
+
+const FINISH = { stop: "STOP", length: "MAX_TOKENS", content_filter: "SAFETY" };
+
+// Reads the event stream from Gemini or Vercel and yields { text, finish } pieces.
 export async function* readStream(body) {
   const reader = body.getReader();
   const decoder = new TextDecoder();
@@ -65,7 +82,12 @@ export async function* readStream(body) {
         if (!line.startsWith("data:")) continue;
         let data;
         try { data = JSON.parse(line.slice(5)); } catch { continue; }
-        if (data.error) throw Object.assign(new Error("stream"), { status: data.error.code || 502 });
+        if (data.error) throw Object.assign(new Error("stream"), { status: Number(data.error.code) || 502 });
+        if (data.choices) {
+          const choice = data.choices[0];
+          yield { text: choice?.delta?.content || "", finish: FINISH[choice?.finish_reason] || "" };
+          continue;
+        }
         const candidate = data.candidates?.[0];
         const text = (candidate?.content?.parts || []).filter((p) => p.text && !p.thought).map((p) => p.text).join("");
         yield { text, finish: candidate?.finishReason || (data.promptFeedback?.blockReason ? "SAFETY" : "") };

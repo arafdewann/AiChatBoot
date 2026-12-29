@@ -15,11 +15,12 @@ const ERRORS = {
   no_key: "There's no API key yet. Add a free Gemini key to start chatting.",
   bad_key: "Google didn't accept that API key. Check it and save it again.",
   slow_down: "That's a lot of messages at once. Wait a minute, then try again.",
-  limit: "The free Gemini limit is used up for now. Wait a minute and try again. If it keeps happening, today's limit is finished.",
+  credit: "This site's free AI credit is used up for this month. You can add your own free Gemini key to keep going.",
+  limit: "The free limit is used up for now. Wait a minute and try again. If it keeps happening, today's limit is finished.",
   offline: "You're offline or the connection dropped. Check your internet, then try again.",
-  blocked: "Google's safety filter stopped that reply. Try asking in a different way.",
+  blocked: "The safety filter stopped that reply. Try asking in a different way.",
   empty: "No reply came back. Try again.",
-  upstream: "Gemini isn't answering right now. Try again in a moment.",
+  upstream: "The AI isn't answering right now. Try again in a moment.",
 };
 
 const store = {
@@ -66,7 +67,7 @@ function drawReply(node, message, live) {
     const tools = el("div", { className: "tools" });
     if (message.text) tools.append(el("button", { type: "button", textContent: "Copy", onclick: (e) => copy(message.text, e.currentTarget) }));
     if (message === current?.messages.at(-1)) tools.append(el("button", { type: "button", textContent: "Try again", onclick: retry }));
-    if (message.error === "no_key" || message.error === "bad_key") tools.append(el("button", { type: "button", textContent: "Add key", onclick: openSettings }));
+    if (["no_key", "bad_key", "credit"].includes(message.error)) tools.append(el("button", { type: "button", textContent: "Add key", onclick: openSettings }));
     side.append(tools);
   }
   node.replaceChildren(el("img", { src: "icon.svg", alt: "", width: 32, height: 32 }), side);

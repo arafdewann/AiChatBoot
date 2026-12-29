@@ -4,7 +4,7 @@ import { GET, POST } from "../api/chat.js";
 import { cleanMessages, readStream } from "../public/groupmate.js";
 
 const realFetch = globalThis.fetch;
-afterEach(() => { globalThis.fetch = realFetch; delete process.env.GEMINI_API_KEY; });
+afterEach(() => { globalThis.fetch = realFetch; delete process.env.GEMINI_API_KEY; delete process.env.VERCEL; });
 
 let visitor = 0;
 const post = (body, headers = {}) => POST(new Request("http://app.test/api/chat", {
@@ -14,9 +14,9 @@ const post = (body, headers = {}) => POST(new Request("http://app.test/api/chat"
 const hello = { messages: [{ role: "user", text: "hi" }] };
 
 test("says whether a key is set, never the key", async () => {
-  assert.deepEqual(await GET().json(), { ready: false });
+  assert.deepEqual(await GET(new Request("http://app.test/api/chat")).json(), { ready: false });
   process.env.GEMINI_API_KEY = "secret";
-  assert.deepEqual(await GET().json(), { ready: true });
+  assert.deepEqual(await GET(new Request("http://app.test/api/chat")).json(), { ready: true });
 });
 
 test("refuses other sites, missing keys and bad bodies", async () => {
@@ -64,4 +64,24 @@ test("reads text split across chunks and skips hidden thoughts", async () => {
   const pieces = [];
   for await (const p of readStream(body)) pieces.push(p);
   assert.deepEqual(pieces, [{ text: "Café", finish: "STOP" }]);
+});
+
+test("works on Vercel without a key, and ignores that header anywhere else", async () => {
+  let call;
+  globalThis.fetch = async (url, options) => { call = { url, options }; return new Response("data: {}\n\n"); };
+  const header = { "x-vercel-oidc-token": "token" };
+  assert.equal((await post(hello, header)).status, 503);
+  process.env.VERCEL = "1";
+  assert.equal((await post(hello, header)).status, 200);
+  assert.equal(call.options.headers.Authorization, "Bearer token");
+  assert.equal(JSON.parse(call.options.body).messages.at(-1).content, "hi");
+  globalThis.fetch = async () => new Response("{}", { status: 402 });
+  assert.deepEqual(await (await post(hello, header)).json(), { code: "credit" });
+});
+
+test("reads the Vercel stream format", async () => {
+  const pieces = [];
+  const body = new Response('data: {"choices":[{"delta":{"content":"Hey"}}]}\n\ndata: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n').body;
+  for await (const p of readStream(body)) pieces.push(p);
+  assert.deepEqual(pieces, [{ text: "Hey", finish: "" }, { text: "", finish: "STOP" }]);
 });
