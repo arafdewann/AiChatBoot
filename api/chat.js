@@ -3,6 +3,7 @@ import { callGemini, callVercel, cleanMessages, DEFAULT_MODEL } from "../public/
 
 const VERCEL_MODEL = "google/gemini-2.5-flash-lite";
 const PER_MINUTE = 8;
+let vercelLocked = false;
 const visits = new Map(); // Best effort: each server instance keeps its own count.
 
 function tooMany(ip) {
@@ -17,7 +18,7 @@ function tooMany(ip) {
 const fail = (status, code) => Response.json({ code }, { status, headers: { "Cache-Control": "no-store" } });
 
 // Vercel adds this header to every request it runs. It lets the app use AI without a stored key.
-const vercelToken = (request) => (process.env.VERCEL ? request.headers.get("x-vercel-oidc-token") : null);
+const vercelToken = (request) => (process.env.VERCEL && !vercelLocked ? request.headers.get("x-vercel-oidc-token") : null);
 
 export function GET(request) {
   return Response.json({ ready: Boolean(process.env.GEMINI_API_KEY || vercelToken(request)) }, { headers: { "Cache-Control": "no-store" } });
@@ -50,7 +51,12 @@ export async function POST(request) {
       ? await callGemini({ key, messages, model: process.env.GEMINI_MODEL || DEFAULT_MODEL, signal: request.signal })
       : await callVercel({ token, messages: messages.slice(-11), model: process.env.VERCEL_AI_MODEL || VERCEL_MODEL, signal: request.signal });
     if (!reply.ok) {
-      console.error(key ? "Gemini error" : "Vercel AI error", reply.status, key ? "" : (await reply.text()).slice(0, 300));
+      const reason = key ? "" : (await reply.text()).slice(0, 300);
+      console.error(key ? "Gemini error" : "Vercel AI error", reply.status, reason);
+      if (reason.includes("customer_verification_required")) { // The Vercel account has no card on file.
+        vercelLocked = true;
+        return fail(503, "no_key");
+      }
       if (reply.status === 402) return fail(402, "credit");
       return fail(reply.status === 429 ? 429 : 502, reply.status === 429 ? "limit" : "upstream");
     }

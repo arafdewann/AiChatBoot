@@ -77,6 +77,9 @@ test("works on Vercel without a key, and ignores that header anywhere else", asy
   assert.equal(JSON.parse(call.options.body).messages.at(-1).content, "hi");
   globalThis.fetch = async () => new Response("{}", { status: 402 });
   assert.deepEqual(await (await post(hello, header)).json(), { code: "credit" });
+  globalThis.fetch = async () => new Response('{"error":{"type":"customer_verification_required"}}', { status: 403 });
+  assert.deepEqual(await (await post(hello, header)).json(), { code: "no_key" });
+  assert.deepEqual(await GET(new Request("http://app.test/api/chat", { headers: header })).json(), { ready: false });
 });
 
 test("reads the Vercel stream format", async () => {
