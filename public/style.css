@@ -90,7 +90,8 @@ th, td { padding: 8px 14px 8px 0; border-bottom: 1px solid var(--line); text-ali
 
 .dock { position: relative; padding: 4px 20px max(10px, env(safe-area-inset-bottom)); }
 .dock > form { display: flex; align-items: flex-end; gap: 8px; padding: 7px 7px 7px 20px; border: 1.5px solid var(--line); border-radius: 27px; background: var(--field); }
-.dock > form:focus-within { border-color: var(--blue); }
+.dock > form:focus-within { border-color: var(--blue); box-shadow: 0 0 0 1.5px var(--blue); }
+textarea:focus-visible { outline: none; }
 textarea { flex: 1; min-width: 0; max-height: 200px; padding: 7px 0; border: 0; outline: 0; resize: none; background: none; line-height: 1.5; }
 textarea::placeholder { color: var(--soft); opacity: 1; }
 #send { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--blue); color: var(--on-blue); }
